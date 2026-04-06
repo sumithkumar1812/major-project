@@ -1,0 +1,292 @@
+{% extends 'agriculture/base.html' %}
+
+{% block title %}Home{% endblock %}
+{% block page_title %}🌾 Welcome to AgriSmart{% endblock %}
+
+{% block extra_head %}
+<style>
+    .hero {
+        background: linear-gradient(135deg, rgba(22,163,74,0.15) 0%, rgba(132,204,22,0.08) 100%);
+        border: 1px solid rgba(22,163,74,0.2);
+        border-radius: 20px;
+        padding: 48px 40px;
+        margin-bottom: 36px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero::before {
+        content: '';
+        position: absolute;
+        top: -60px; right: -60px;
+        width: 220px; height: 220px;
+        background: radial-gradient(circle, rgba(22,163,74,0.15), transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero::after {
+        content: '';
+        position: absolute;
+        bottom: -40px; left: 30%;
+        width: 160px; height: 160px;
+        background: radial-gradient(circle, rgba(132,204,22,0.1), transparent 70%);
+        border-radius: 50%;
+    }
+
+    .hero-content { position: relative; z-index: 1; max-width: 640px; }
+
+    .hero-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(22,163,74,0.15);
+        border: 1px solid rgba(22,163,74,0.3);
+        color: #86efac;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-bottom: 20px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+        font-weight: 800;
+        line-height: 1.15;
+        color: #f0fdf4;
+        margin-bottom: 14px;
+    }
+
+    .hero h1 span {
+        background: linear-gradient(135deg, #22c55e, #84cc16);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .hero p {
+        font-size: 16px;
+        color: #9ca3af;
+        line-height: 1.7;
+        margin-bottom: 28px;
+    }
+
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .hero-emoji {
+        position: absolute;
+        right: 40px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 100px;
+        opacity: 0.15;
+        z-index: 0;
+    }
+
+    .quick-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 16px;
+        margin-bottom: 36px;
+    }
+
+    .qs-item {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        transition: all 0.2s;
+    }
+
+    .qs-item:hover {
+        border-color: rgba(22,163,74,0.4);
+        transform: translateY(-2px);
+    }
+
+    .qs-emoji { font-size: 28px; margin-bottom: 8px; }
+    .qs-val { font-size: 22px; font-weight: 800; color: #f0fdf4; }
+    .qs-key { font-size: 12px; color: #6b7280; margin-top: 2px; }
+
+    .crop-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.25s;
+    }
+
+    .crop-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(22,163,74,0.4);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+    }
+
+    .crop-card-header {
+        background: linear-gradient(135deg, rgba(22,163,74,0.2), rgba(132,204,22,0.1));
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .crop-card-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #f0fdf4;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .crop-emoji {
+        width: 42px;
+        height: 42px;
+        background: rgba(22,163,74,0.2);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+
+    .crop-card-body { padding: 20px 24px; }
+
+    .crop-detail {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 13.5px;
+    }
+
+    .crop-detail-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .crop-detail-icon.season { background: rgba(245,158,11,0.15); color: #fbbf24; }
+    .crop-detail-icon.fert { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .crop-detail-icon.irrig { background: rgba(22,163,74,0.15); color: #4ade80; }
+
+    .crop-detail-label { font-weight: 600; color: #9ca3af; min-width: 70px; }
+    .crop-detail-val { color: #d1d5db; }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6b7280;
+    }
+
+    .empty-state i { font-size: 48px; margin-bottom: 16px; color: #374151; }
+    .empty-state h3 { font-size: 18px; font-weight: 600; color: #9ca3af; margin-bottom: 8px; }
+    .empty-state p { font-size: 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div class="hero fade-in">
+    <div class="hero-emoji">🌿</div>
+    <div class="hero-content">
+        <div class="hero-label">
+            <i class="fas fa-satellite-dish"></i>
+            AI-Powered Agricultural Intelligence
+        </div>
+        <h1>Smarter Farming,<br><span>Better Harvests</span></h1>
+        <p>Access real-time crop advisories, AI-powered insights, and expert recommendations tailored to your farm's needs.</p>
+        <div class="hero-actions">
+            <a href="/crop-advisory/" class="btn btn-primary">
+                <i class="fas fa-seedling"></i> Explore Crop Advisory
+            </a>
+            <a href="/query/" class="btn btn-secondary">
+                <i class="fas fa-robot"></i> Ask AI Assistant
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="quick-stats fade-in">
+    <div class="qs-item">
+        <div class="qs-emoji">🌾</div>
+        <div class="qs-val">{{ crops|length }}</div>
+        <div class="qs-key">Crop Varieties</div>
+    </div>
+    <div class="qs-item">
+        <div class="qs-emoji">🤖</div>
+        <div class="qs-val">24/7</div>
+        <div class="qs-key">AI Support</div>
+    </div>
+    <div class="qs-item">
+        <div class="qs-emoji">🌍</div>
+        <div class="qs-val">500+</div>
+        <div class="qs-key">Farmers Helped</div>
+    </div>
+    <div class="qs-item">
+        <div class="qs-emoji">📈</div>
+        <div class="qs-val">35%</div>
+        <div class="qs-key">Yield Boost Avg.</div>
+    </div>
+</div>
+
+<!-- Crop Listings -->
+<div class="section-title">Featured Crop Information</div>
+<p class="section-sub">Browse our database of crop advisories curated by agricultural experts.</p>
+
+{% if crops %}
+<div class="grid grid-3">
+    {% for crop in crops %}
+    <div class="crop-card fade-in">
+        <div class="crop-card-header">
+            <div class="crop-card-name">
+                <div class="crop-emoji">🌱</div>
+                {{ crop.crop_name }}
+            </div>
+            <span class="badge badge-success">Active</span>
+        </div>
+        <div class="crop-card-body">
+            <div class="crop-detail">
+                <div class="crop-detail-icon season"><i class="fas fa-sun"></i></div>
+                <div>
+                    <div class="crop-detail-label">Season</div>
+                    <div class="crop-detail-val">{{ crop.season }}</div>
+                </div>
+            </div>
+            <div class="crop-detail">
+                <div class="crop-detail-icon fert"><i class="fas fa-flask"></i></div>
+                <div>
+                    <div class="crop-detail-label">Fertilizer</div>
+                    <div class="crop-detail-val">{{ crop.fertilizer }}</div>
+                </div>
+            </div>
+            <div class="crop-detail">
+                <div class="crop-detail-icon irrig"><i class="fas fa-tint"></i></div>
+                <div>
+                    <div class="crop-detail-label">Irrigation</div>
+                    <div class="crop-detail-val">{{ crop.irrigation }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-seedling"></i>
+    <h3>No crops listed yet</h3>
+    <p>Crop data will appear here once added by administrators.</p>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,253 @@
+{% extends 'agriculture/base.html' %}
+
+{% block title %}Crop Advisory{% endblock %}
+{% block page_title %}🌱 Crop Advisory{% endblock %}
+
+{% block extra_head %}
+<style>
+    .search-bar {
+        position: relative;
+        max-width: 380px;
+        margin-bottom: 28px;
+    }
+
+    .search-bar input {
+        width: 100%;
+        padding: 12px 16px 12px 44px;
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: 'Inter', sans-serif;
+        transition: all 0.2s;
+    }
+
+    .search-bar input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(22,163,74,0.15);
+    }
+
+    .search-bar i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+    }
+
+    .advisory-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        transition: all 0.25s;
+    }
+
+    .advisory-card:hover {
+        transform: translateY(-4px);
+        border-color: rgba(22,163,74,0.4);
+        box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+    }
+
+    .advisory-header {
+        background: linear-gradient(135deg, rgba(22,163,74,0.18), rgba(132,204,22,0.08));
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .advisory-crop-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .crop-icon-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(22,163,74,0.3), rgba(132,204,22,0.2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .crop-name-text {
+        font-size: 18px;
+        font-weight: 700;
+        color: #f0fdf4;
+    }
+
+    .crop-id { font-size: 11px; color: #6b7280; margin-top: 2px; }
+
+    .advisory-body { padding: 20px 24px; }
+
+    .detail-row {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 14px;
+        align-items: flex-start;
+    }
+
+    .detail-icon-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(22,163,74,0.1);
+        border: 1px solid rgba(22,163,74,0.2);
+        color: #4ade80;
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        min-width: 90px;
+    }
+
+    .detail-icon-pill.orange {
+        background: rgba(249,115,22,0.1);
+        border-color: rgba(249,115,22,0.2);
+        color: #fb923c;
+    }
+
+    .detail-icon-pill.blue {
+        background: rgba(59,130,246,0.1);
+        border-color: rgba(59,130,246,0.2);
+        color: #60a5fa;
+    }
+
+    .detail-text {
+        font-size: 13.5px;
+        color: #d1d5db;
+        line-height: 1.6;
+    }
+
+    .advisory-footer {
+        padding: 14px 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        color: #6b7280;
+    }
+    .empty-state i { font-size: 56px; margin-bottom: 16px; color: #1f3d1f; display: block; }
+    .empty-state h3 { font-size: 20px; font-weight: 700; color: #4b5563; margin-bottom: 8px; }
+
+    .filter-buttons {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 28px;
+        flex-wrap: wrap;
+    }
+
+    .filter-btn {
+        padding: 7px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: var(--bg-card);
+        color: #9ca3af;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+        background: rgba(22,163,74,0.15);
+        border-color: rgba(22,163,74,0.4);
+        color: #86efac;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="fade-in">
+    <div class="section-title">Crop Advisory Database</div>
+    <p class="section-sub">Evidence-based crop management recommendations from agricultural experts.</p>
+
+    <!-- Search & Filter -->
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+        <div class="search-bar" style="margin-bottom:0;">
+            <i class="fas fa-search"></i>
+            <input type="text" id="cropSearch" placeholder="Search crops..." oninput="filterCrops()">
+        </div>
+        <div class="filter-buttons">
+            <button class="filter-btn active">All Seasons</button>
+            <button class="filter-btn">Kharif</button>
+            <button class="filter-btn">Rabi</button>
+            <button class="filter-btn">Zaid</button>
+        </div>
+    </div>
+</div>
+
+{% if crops %}
+<div class="grid grid-3" id="cropGrid">
+    {% for crop in crops %}
+    <div class="advisory-card fade-in" data-crop="{{ crop.crop_name|lower }}">
+        <div class="advisory-header">
+            <div class="advisory-crop-info">
+                <div class="crop-icon-circle">🌱</div>
+                <div>
+                    <div class="crop-name-text">{{ crop.crop_name }}</div>
+                    <div class="crop-id">Crop Advisory #{{ forloop.counter }}</div>
+                </div>
+            </div>
+            <span class="badge badge-success"><i class="fas fa-circle" style="font-size:8px;"></i> Active</span>
+        </div>
+        <div class="advisory-body">
+            <div class="detail-row">
+                <div class="detail-icon-pill orange">
+                    <i class="fas fa-sun"></i> Season
+                </div>
+                <div class="detail-text">{{ crop.season }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-icon-pill blue">
+                    <i class="fas fa-flask"></i> Fertilizer
+                </div>
+                <div class="detail-text">{{ crop.fertilizer }}</div>
+            </div>
+            <div class="detail-row">
+                <div class="detail-icon-pill">
+                    <i class="fas fa-tint"></i> Irrigation
+                </div>
+                <div class="detail-text">{{ crop.irrigation }}</div>
+            </div>
+        </div>
+        <div class="advisory-footer">
+            <a href="/query/" class="btn btn-outline" style="padding:7px 14px; font-size:12px;">
+                <i class="fas fa-robot"></i> Ask AI about {{ crop.crop_name }}
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <i class="fas fa-leaf"></i>
+    <h3>No crop advisories available</h3>
+    <p>Crop advisory data will appear here once the administrator adds crop records.</p>
+</div>
+{% endif %}
+
+<script>
+function filterCrops() {
+    const query = document.getElementById('cropSearch').value.toLowerCase();
+    document.querySelectorAll('[data-crop]').forEach(card => {
+        const name = card.getAttribute('data-crop');
+        card.style.display = name.includes(query) ? '' : 'none';
+    });
+}
+</script>
+
+{% endblock %}

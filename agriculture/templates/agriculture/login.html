@@ -1,0 +1,158 @@
+{% extends 'agriculture/base.html' %}
+
+{% block title %}Login{% endblock %}
+{% block page_title %}🔑 Farmer Login{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 150px);
+    }
+
+    .auth-card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        width: 100%;
+        max-width: 440px;
+        overflow: hidden;
+        box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+    }
+
+    .auth-header {
+        background: linear-gradient(135deg, rgba(22,163,74,0.2), rgba(132,204,22,0.08));
+        padding: 32px 36px;
+        text-align: center;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .auth-logo {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        margin: 0 auto 16px;
+        box-shadow: 0 8px 24px rgba(22,163,74,0.4);
+    }
+
+    .auth-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #f0fdf4;
+        margin-bottom: 4px;
+    }
+
+    .auth-sub {
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    .auth-body { padding: 32px 36px; }
+
+    .input-icon-wrap {
+        position: relative;
+    }
+
+    .input-icon-wrap i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        font-size: 14px;
+        pointer-events: none;
+    }
+
+    .input-icon-wrap .form-control {
+        padding-left: 42px;
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        color: #4b5563;
+        font-size: 12px;
+    }
+
+    .divider::before, .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    .auth-footer {
+        text-align: center;
+        padding-top: 8px;
+        font-size: 13px;
+        color: #6b7280;
+    }
+
+    .auth-footer a {
+        color: var(--primary-light);
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .auth-footer a:hover { text-decoration: underline; }
+
+    .btn-full {
+        width: 100%;
+        justify-content: center;
+        padding: 13px 20px;
+        font-size: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper fade-in">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">🔑</div>
+            <div class="auth-title">Welcome Back</div>
+            <div class="auth-sub">Sign in to your AgriSmart account</div>
+        </div>
+        <div class="auth-body">
+            <form method="post" id="loginForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" name="email" class="form-control" placeholder="farmer@example.com" required id="loginEmail">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" class="form-control" placeholder="Enter your password" required id="loginPassword">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-sign-in-alt"></i> Sign In
+                </button>
+
+                <div class="divider">or</div>
+
+                <div class="auth-footer">
+                    Don't have an account? <a href="/register/">Register now →</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

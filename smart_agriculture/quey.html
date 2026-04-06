@@ -1,0 +1,31 @@
+{% extends 'agriculture/base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+<h2 class="text-center">Farmer Query</h2>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <div class="mb-3">
+        <label>Enter your farming question</label>
+        <input type="text" name="question" class="form-control" required>
+    </div>
+
+    <button type="submit" class="btn btn-success">Ask AI</button>
+
+</form>
+
+{% if answer %}
+
+<div class="alert alert-info mt-4">
+    <strong>AI Answer:</strong> {{ answer }}
+</div>
+
+{% endif %}
+
+</div>
+
+{% endblock %}

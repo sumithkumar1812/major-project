@@ -1,0 +1,317 @@
+{% extends 'agriculture/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}📊 Farmer Dashboard{% endblock %}
+
+{% block extra_head %}
+<style>
+    .welcome-bar {
+        background: linear-gradient(135deg, rgba(22,163,74,0.12), rgba(132,204,22,0.06));
+        border: 1px solid rgba(22,163,74,0.2);
+        border-radius: 16px;
+        padding: 24px 28px;
+        margin-bottom: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+
+    .welcome-text h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #f0fdf4;
+    }
+
+    .welcome-text p {
+        font-size: 14px;
+        color: #6b7280;
+        margin-top: 4px;
+    }
+
+    .status-dot {
+        width: 10px;
+        height: 10px;
+        background: #22c55e;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 6px;
+        animation: pulse-green 2s infinite;
+    }
+
+    .quick-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 28px;
+    }
+
+    .weather-card {
+        background: linear-gradient(135deg, #1e3a5f, #0f2640);
+        border: 1px solid rgba(59,130,246,0.3);
+        border-radius: 16px;
+        padding: 24px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .weather-card::before {
+        content: '☁️';
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 64px;
+        opacity: 0.15;
+    }
+
+    .weather-temp {
+        font-size: 48px;
+        font-weight: 800;
+        line-height: 1;
+        margin: 8px 0;
+    }
+
+    .weather-desc { font-size: 14px; color: #93c5fd; }
+    .weather-meta { display: flex; gap: 16px; margin-top: 12px; font-size: 13px; color: #64748b; }
+    .weather-meta span { display: flex; align-items: center; gap: 4px; }
+
+    .activity-list { list-style: none; }
+
+    .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid rgba(45,74,45,0.4);
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+    }
+
+    .activity-icon.green { background: rgba(22,163,74,0.15); color: #4ade80; }
+    .activity-icon.blue { background: rgba(59,130,246,0.15); color: #60a5fa; }
+    .activity-icon.yellow { background: rgba(245,158,11,0.15); color: #fbbf24; }
+
+    .activity-content p {
+        font-size: 14px;
+        color: #d1d5db;
+        margin-bottom: 2px;
+    }
+
+    .activity-content small { font-size: 12px; color: #6b7280; }
+
+    .crop-progress-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .crop-progress-label {
+        font-size: 13px;
+        color: #9ca3af;
+        width: 80px;
+        flex-shrink: 0;
+    }
+
+    .progress-bar-wrap {
+        flex: 1;
+        height: 8px;
+        background: rgba(255,255,255,0.06);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        border-radius: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transition: width 1s ease;
+    }
+
+    .progress-pct {
+        font-size: 12px;
+        color: #6b7280;
+        width: 36px;
+        text-align: right;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Welcome Bar -->
+<div class="welcome-bar fade-in">
+    <div class="welcome-text">
+        <h2><span class="status-dot"></span>Welcome Back, Farmer!</h2>
+        <p>Here's your agriculture overview for today — March 13, 2026</p>
+    </div>
+    <a href="/query/" class="btn btn-primary pulse">
+        <i class="fas fa-robot"></i> Ask AI Now
+    </a>
+</div>
+
+<!-- Stats Row -->
+<div class="grid grid-4 fade-in" style="margin-bottom: 28px;">
+    <div class="stat-card green">
+        <div class="stat-icon green"><i class="fas fa-seedling"></i></div>
+        <div class="stat-value">{{ crops|length }}</div>
+        <div class="stat-label">Total Crops Listed</div>
+    </div>
+    <div class="stat-card yellow">
+        <div class="stat-icon yellow"><i class="fas fa-calendar-alt"></i></div>
+        <div class="stat-value">3</div>
+        <div class="stat-label">Active Seasons</div>
+    </div>
+    <div class="stat-card blue">
+        <div class="stat-icon blue"><i class="fas fa-robot"></i></div>
+        <div class="stat-value">12</div>
+        <div class="stat-label">Queries Answered</div>
+    </div>
+    <div class="stat-card purple">
+        <div class="stat-icon purple"><i class="fas fa-chart-line"></i></div>
+        <div class="stat-value">+35%</div>
+        <div class="stat-label">Yield Improvement</div>
+    </div>
+</div>
+
+<!-- Middle Row -->
+<div class="grid grid-3 fade-in" style="margin-bottom: 28px;">
+
+    <!-- Weather -->
+    <div class="weather-card">
+        <div style="font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:1px;">Current Weather</div>
+        <div style="font-size:15px; font-weight:600; margin-top:6px;">📍 Local Region</div>
+        <div class="weather-temp">28°C</div>
+        <div class="weather-desc">Partly Cloudy — Good for Irrigation</div>
+        <div class="weather-meta">
+            <span><i class="fas fa-tint"></i> Humidity 72%</span>
+            <span><i class="fas fa-wind"></i> Wind 12 km/h</span>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="stat-card" style="display:flex; flex-direction:column; gap:10px; padding:24px;">
+        <div style="font-size:13px; color:#6b7280; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px;">Quick Actions</div>
+        <a href="/crop-advisory/" class="btn btn-primary" style="width:100%; justify-content:center;">
+            <i class="fas fa-seedling"></i> View Crop Advisory
+        </a>
+        <a href="/query/" class="btn btn-outline" style="width:100%; justify-content:center;">
+            <i class="fas fa-robot"></i> Ask AI Query
+        </a>
+        <a href="/register/" class="btn btn-secondary" style="width:100%; justify-content:center;">
+            <i class="fas fa-user-plus"></i> Register Farmer
+        </a>
+    </div>
+
+    <!-- Crop Health Progress -->
+    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px;">
+        <div style="font-size:13px; color:#6b7280; font-weight:600; text-transform:uppercase; letter-spacing:1px; margin-bottom:16px;">Crop Health Score</div>
+        <div class="crop-progress-item">
+            <span class="crop-progress-label">Rice</span>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:82%"></div></div>
+            <span class="progress-pct">82%</span>
+        </div>
+        <div class="crop-progress-item">
+            <span class="crop-progress-label">Wheat</span>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:67%"></div></div>
+            <span class="progress-pct">67%</span>
+        </div>
+        <div class="crop-progress-item">
+            <span class="crop-progress-label">Maize</span>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:91%"></div></div>
+            <span class="progress-pct">91%</span>
+        </div>
+        <div class="crop-progress-item">
+            <span class="crop-progress-label">Cotton</span>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:54%"></div></div>
+            <span class="progress-pct">54%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Crops & Activity -->
+<div class="grid grid-2 fade-in">
+
+    <!-- Crops Table -->
+    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; overflow:hidden;">
+        <div style="padding:20px 24px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+            <div style="font-size:15px; font-weight:700; color:#f0fdf4;">Crop Database</div>
+            <a href="/crop-advisory/" class="btn btn-secondary" style="padding:6px 14px; font-size:12px;">View All</a>
+        </div>
+        {% if crops %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Crop</th>
+                    <th>Season</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for crop in crops %}
+                <tr>
+                    <td style="font-weight:600; color:#f0fdf4;">🌱 {{ crop.crop_name }}</td>
+                    <td>{{ crop.season }}</td>
+                    <td><span class="badge badge-success">Active</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding:40px; text-align:center; color:#6b7280;">
+            <i class="fas fa-seedling" style="font-size:32px; margin-bottom:12px; display:block; color:#374151;"></i>
+            No crops in database yet.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Activity -->
+    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:16px; padding:24px;">
+        <div style="font-size:15px; font-weight:700; color:#f0fdf4; margin-bottom:20px;">Recent Activity</div>
+        <ul class="activity-list">
+            <li class="activity-item">
+                <div class="activity-icon green"><i class="fas fa-check"></i></div>
+                <div class="activity-content">
+                    <p>Crop advisory updated for Rice</p>
+                    <small>2 hours ago</small>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon blue"><i class="fas fa-robot"></i></div>
+                <div class="activity-content">
+                    <p>AI answered query about fertilizers</p>
+                    <small>5 hours ago</small>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon yellow"><i class="fas fa-cloud-sun-rain"></i></div>
+                <div class="activity-content">
+                    <p>Weather alert: Rain expected tomorrow</p>
+                    <small>Yesterday</small>
+                </div>
+            </li>
+            <li class="activity-item">
+                <div class="activity-icon green"><i class="fas fa-user-check"></i></div>
+                <div class="activity-content">
+                    <p>New farmer registered to platform</p>
+                    <small>2 days ago</small>
+                </div>
+            </li>
+        </ul>
+    </div>
+</div>
+
+{% endblock %}
